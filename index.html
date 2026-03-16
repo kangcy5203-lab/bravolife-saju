@@ -1,0 +1,1940 @@
+<!DOCTYPE html>
+<html lang="ko">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1"
+    />
+    <title>브라보라이프 사주 · 오행 분석 도구</title>
+    <meta
+      name="description"
+      content="이름과 생년월일시를 입력하면 오행(목·화·토·금·수) 배치를 직관적으로 분석해 주는 브라보라이프 전문 사주/오행 계산 도구입니다."
+    />
+    <style>
+      /* Webfont for high-quality Korean typography */
+      @import url("https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard-dynamic-subset.css");
+
+      :root {
+        --bg: #050816;
+        --bg-alt: #091120;
+        --bg-soft: #0d1728;
+        --navy: #07111f;
+        --navy-deep: #020712;
+        --gold: #f4c977;
+        --gold-soft: #f4e1aa;
+        --gold-muted: #c9a35b;
+        --text-main: #f7f8fc;
+        --text-soft: #b8c0db;
+        --border-subtle: rgba(255, 255, 255, 0.08);
+        --error: #ff6b81;
+        --radius-xl: 32px;
+        --radius-lg: 24px;
+        --radius-md: 16px;
+        --radius-pill: 999px;
+        --shadow-soft: 0 26px 80px rgba(0, 0, 0, 0.6);
+        --shadow-subtle: 0 10px 40px rgba(0, 0, 0, 0.4);
+        --blur: 18px;
+        --transition-fast: 150ms ease-out;
+        --transition: 220ms ease-out;
+        --transition-slow: 320ms ease-out;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        font-family: "Pretendard", -apple-system, BlinkMacSystemFont, system-ui,
+          -system-ui, "SF Pro Text", "Segoe UI", sans-serif;
+        background: radial-gradient(circle at top, #0f2444 0, #02040b 50%);
+        color: var(--text-main);
+        -webkit-font-smoothing: antialiased;
+        text-rendering: optimizeLegibility;
+      }
+
+      body {
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: "Nanum Myeongjo", "Pretendard", -apple-system,
+          BlinkMacSystemFont, "SF Pro Display", "Segoe UI", serif;
+      }
+
+      .page-shell {
+        width: 100%;
+        max-width: 1200px;
+        padding: 32px 20px 64px;
+      }
+
+      @media (min-width: 960px) {
+        .page-shell {
+          padding: 40px 24px 80px;
+        }
+      }
+
+      /* Top Navigation */
+      .nav {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 32px;
+        gap: 16px;
+      }
+
+      .nav-left {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .logo-orb {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle at 30% 20%,
+          #ffffff,
+          #f4c977 40%,
+          #915eff 70%,
+          #020617
+        );
+        box-shadow: 0 0 0 1px rgba(244, 201, 119, 0.6),
+          0 10px 30px rgba(0, 0, 0, 0.65);
+      }
+
+      .brand-title {
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .nav-pill {
+        padding: 6px 14px;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        background: radial-gradient(
+            circle at 0% 0%,
+            rgba(244, 201, 119, 0.08),
+            transparent 50%
+          ),
+          rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(16px);
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-soft);
+      }
+
+      /* Layout */
+      .hero-layout {
+        display: grid;
+        grid-template-columns: minmax(0, 1.3fr) minmax(0, 1.1fr);
+        gap: 32px;
+        align-items: flex-start;
+      }
+
+      @media (max-width: 960px) {
+        .hero-layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      /* Hero Copy */
+      .hero-copy {
+        padding-right: 12px;
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 4px 10px 4px 4px;
+        border-radius: var(--radius-pill);
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(244, 201, 119, 0.12),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.9);
+        backdrop-filter: blur(14px);
+        margin-bottom: 18px;
+      }
+
+      .eyebrow-badge {
+        padding: 3px 10px;
+        border-radius: var(--radius-pill);
+        background: linear-gradient(135deg, #f4c977, #e89248);
+        color: #020617;
+        font-weight: 600;
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow-text {
+        font-size: 11px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--text-soft);
+      }
+
+      .hero-title {
+        font-size: clamp(32px, 5vw, 42px);
+        line-height: 1.2;
+        font-weight: 600;
+        letter-spacing: -0.03em;
+        margin: 0 0 14px;
+      }
+
+      .hero-title span {
+        background: linear-gradient(135deg, #f4e1aa, #f4c977, #fda58a);
+        -webkit-background-clip: text;
+        color: transparent;
+      }
+
+      .hero-subtitle {
+        font-size: 15px;
+        line-height: 1.7;
+        color: var(--text-soft);
+        max-width: 480px;
+        margin-bottom: 20px;
+      }
+
+      .hero-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 18px;
+        margin-bottom: 28px;
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .hero-meta-item {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .hero-meta-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 20%, #f4c977, #7c3aed);
+        box-shadow: 0 0 0 4px rgba(244, 201, 119, 0.25);
+      }
+
+      .hero-footer {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        align-items: center;
+        font-size: 12px;
+      }
+
+      .hero-footnote {
+        color: var(--text-soft);
+      }
+
+      .hero-footnote strong {
+        color: var(--gold-soft);
+      }
+
+      /* Card Shells */
+      .panel {
+        border-radius: var(--radius-xl);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(244, 201, 119, 0.14),
+            transparent 55%
+          ),
+          linear-gradient(145deg, rgba(10, 20, 40, 0.95), rgba(2, 6, 23, 0.98));
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        box-shadow: var(--shadow-soft);
+        padding: 22px 22px 24px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      @media (min-width: 960px) {
+        .panel {
+          padding: 24px 24px 26px;
+        }
+      }
+
+      .panel::before {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background: radial-gradient(
+          circle at 10% 0,
+          rgba(244, 201, 119, 0.12),
+          transparent 55%
+        );
+        opacity: 0.4;
+        pointer-events: none;
+      }
+
+      .panel-inner {
+        position: relative;
+        z-index: 1;
+      }
+
+      /* Form */
+      .form-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 18px;
+      }
+
+      .form-title {
+        font-size: 17px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .form-subtitle {
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .badge-outline {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        font-size: 11px;
+        color: var(--text-soft);
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        backdrop-filter: blur(10px);
+      }
+
+      .badge-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 999px;
+        background: radial-gradient(circle at 30% 20%, #22c55e, #0ea5e9);
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.25);
+      }
+
+      .form-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+        gap: 16px 14px;
+        margin-bottom: 16px;
+      }
+
+      @media (max-width: 720px) {
+        .form-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .form-label-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 12px;
+      }
+
+      label {
+        font-size: 12px;
+        font-weight: 500;
+        color: #e5e7eb;
+      }
+
+      .label-hint {
+        font-size: 11px;
+        color: var(--text-soft);
+      }
+
+      .input,
+      .select {
+        width: 100%;
+        border-radius: 12px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        padding: 8px 11px;
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(148, 163, 184, 0.22),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.96);
+        color: var(--text-main);
+        font-size: 13px;
+        outline: none;
+        transition: border-color var(--transition), box-shadow var(--transition),
+          background var(--transition);
+      }
+
+      .input::placeholder {
+        color: rgba(148, 163, 184, 0.75);
+      }
+
+      .input:focus,
+      .select:focus {
+        border-color: var(--gold-soft);
+        box-shadow: 0 0 0 1px rgba(244, 201, 119, 0.5),
+          0 18px 45px rgba(0, 0, 0, 0.8);
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(244, 201, 119, 0.2),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.98);
+      }
+
+      .input-row {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.9fr);
+        gap: 10px;
+      }
+
+      @media (max-width: 520px) {
+        .input-row {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .helper-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 4px;
+        font-size: 11px;
+        color: var(--text-soft);
+      }
+
+      .helper-actions {
+        display: flex;
+        gap: 6px;
+      }
+
+      .helper-chip {
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        padding: 2px 8px;
+        font-size: 11px;
+        color: var(--text-soft);
+        cursor: pointer;
+        background: rgba(15, 23, 42, 0.8);
+        transition: background var(--transition-fast),
+          border-color var(--transition-fast), transform var(--transition-fast);
+      }
+
+      .helper-chip:hover {
+        background: rgba(30, 64, 175, 0.9);
+        border-color: rgba(191, 219, 254, 0.7);
+        transform: translateY(-0.5px);
+      }
+
+      .error-text {
+        color: var(--error);
+        font-size: 11px;
+        margin-top: 4px;
+        display: none;
+      }
+
+      .error-shown {
+        display: block;
+      }
+
+      .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      @media (max-width: 520px) {
+        .form-actions {
+          flex-direction: column;
+          align-items: stretch;
+        }
+      }
+
+      .primary-button {
+        border-radius: 999px;
+        border: none;
+        padding: 10px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        cursor: pointer;
+        background: linear-gradient(135deg, #f4c977, #f59e0b, #fb923c);
+        color: #020617;
+        box-shadow: 0 16px 40px rgba(0, 0, 0, 0.85);
+        transition: transform var(--transition-fast),
+          box-shadow var(--transition-fast), filter var(--transition-fast);
+      }
+
+      .primary-button:hover {
+        transform: translateY(-1.5px);
+        filter: brightness(1.05);
+        box-shadow: 0 20px 55px rgba(0, 0, 0, 0.95);
+      }
+
+      .primary-button:active {
+        transform: translateY(0);
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.7);
+      }
+
+      .primary-button span.icon {
+        font-size: 14px;
+      }
+
+      .secondary-text {
+        font-size: 11px;
+        color: var(--text-soft);
+      }
+
+      .secondary-text strong {
+        color: var(--gold-soft);
+        font-weight: 600;
+      }
+
+      /* Result panel – auto height, no inner scroll */
+      .result-panel {
+        margin-top: 12px;
+        border-radius: 20px;
+        padding: 14px 14px 16px;
+        background: radial-gradient(
+            circle at 100% 0,
+            rgba(244, 201, 119, 0.12),
+            transparent 55%
+          ),
+          rgba(15, 23, 42, 0.98);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        box-shadow: var(--shadow-subtle);
+        max-height: none;
+        overflow: visible;
+      }
+
+      .result-header {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        align-items: center;
+        margin-bottom: 12px;
+      }
+
+      .result-title {
+        font-size: 14px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--gold-soft);
+      }
+
+      .result-tagline {
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .result-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px 14px;
+        font-size: 11px;
+        color: var(--text-soft);
+        margin-bottom: 12px;
+      }
+
+      .pill-label {
+        border-radius: 999px;
+        padding: 2px 8px;
+        background: rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+      }
+
+      .pill-label strong {
+        color: var(--gold-soft);
+      }
+
+      /* Element bars */
+      .element-bars {
+        display: grid;
+        gap: 8px;
+        margin-bottom: 10px;
+      }
+
+      .element-row {
+        display: grid;
+        grid-template-columns: 70px minmax(0, 1fr) 40px;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+      }
+
+      .element-label {
+        font-weight: 500;
+      }
+
+      .element-label span.en {
+        display: block;
+        font-weight: 400;
+        font-size: 10px;
+        color: var(--text-soft);
+      }
+
+      .element-track {
+        position: relative;
+        height: 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        overflow: hidden;
+        border: 1px solid rgba(30, 64, 175, 0.7);
+      }
+
+      .element-fill {
+        position: absolute;
+        inset: 0;
+        width: 0%;
+        border-radius: inherit;
+        transition: width 600ms cubic-bezier(0.16, 1, 0.3, 1);
+      }
+
+      .element-wood {
+        background: linear-gradient(90deg, #22c55e, #4ade80);
+      }
+
+      .element-fire {
+        background: linear-gradient(90deg, #fb7185, #f97316);
+      }
+
+      .element-earth {
+        background: linear-gradient(90deg, #eab308, #facc15);
+      }
+
+      .element-metal {
+        background: linear-gradient(90deg, #e5e7eb, #f4f4f5);
+      }
+
+      .element-water {
+        background: linear-gradient(90deg, #38bdf8, #0ea5e9);
+      }
+
+      .element-score {
+        text-align: right;
+        color: var(--text-soft);
+      }
+
+      /* Summary */
+      .summary-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.1fr);
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      @media (max-width: 720px) {
+        .summary-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .summary-card {
+        border-radius: 14px;
+        padding: 10px 11px 11px;
+        background: radial-gradient(
+            circle at 100% 0,
+            rgba(244, 201, 119, 0.12),
+            transparent 60%
+          ),
+          rgba(15, 23, 42, 0.95);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .summary-card-title {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--gold-soft);
+        margin-bottom: 4px;
+      }
+
+      .summary-emphasis {
+        color: #e5e7eb;
+      }
+
+      .summary-list {
+        margin: 0;
+        padding-left: 16px;
+      }
+
+      .summary-list li + li {
+        margin-top: 2px;
+      }
+
+      /* Manse (Palja) info block */
+      .manse-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.1fr);
+        gap: 10px;
+        margin-top: 8px;
+      }
+
+      @media (max-width: 720px) {
+        .manse-grid {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .manse-list {
+        margin: 0;
+        padding-left: 16px;
+      }
+
+      .manse-list li + li {
+        margin-top: 2px;
+      }
+
+      /* Divider / Section */
+      .section {
+        margin-top: 40px;
+        border-radius: var(--radius-lg);
+        padding: 22px 22px 24px;
+        background: radial-gradient(
+            circle at 0 0,
+            rgba(244, 201, 119, 0.14),
+            transparent 55%
+          ),
+          rgba(7, 11, 23, 0.98);
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        box-shadow: var(--shadow-subtle);
+      }
+
+      @media (min-width: 960px) {
+        .section {
+          padding: 24px 24px 28px;
+        }
+      }
+
+      .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-end;
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .section-title {
+        font-size: 16px;
+        font-weight: 600;
+        letter-spacing: -0.02em;
+      }
+
+      .section-subtitle {
+        font-size: 12px;
+        color: var(--text-soft);
+      }
+
+      .section-pill {
+        padding: 4px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(148, 163, 184, 0.5);
+        font-size: 11px;
+        color: var(--text-soft);
+        text-align: right;
+      }
+
+      /* Long-form content for AdSense */
+      .content-columns {
+        display: grid;
+        grid-template-columns: minmax(0, 1.15fr) minmax(0, 1.05fr);
+        gap: 26px;
+        font-size: 13px;
+        line-height: 1.9;
+        color: var(--text-soft);
+      }
+
+      @media (max-width: 960px) {
+        .content-columns {
+          grid-template-columns: minmax(0, 1fr);
+        }
+      }
+
+      .content-columns h3 {
+        margin: 10px 0 6px;
+        font-size: 14px;
+        color: var(--gold-soft);
+      }
+
+      .content-columns p {
+        margin: 6px 0 8px;
+      }
+
+      .content-columns ul {
+        margin: 6px 0 10px;
+        padding-left: 18px;
+      }
+
+      .content-columns li + li {
+        margin-top: 4px;
+      }
+
+      .callout {
+        margin-top: 10px;
+        border-radius: 12px;
+        border: 1px dashed rgba(148, 163, 184, 0.6);
+        padding: 10px 12px;
+        font-size: 12px;
+        color: var(--text-soft);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .callout strong {
+        color: var(--gold-soft);
+      }
+
+      /* Footer */
+      footer {
+        margin-top: 26px;
+        font-size: 11px;
+        color: rgba(148, 163, 184, 0.9);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      footer a {
+        color: var(--gold-soft);
+        text-decoration: none;
+      }
+
+      footer a:hover {
+        text-decoration: underline;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page-shell">
+      <header class="nav">
+        <div class="nav-left">
+          <div class="logo-orb" aria-hidden="true"></div>
+          <div class="brand-title">BRAVOLIFE · SAJU LAB</div>
+        </div>
+        <div class="nav-pill">정통 사주 기반 · 오행 분석 도구</div>
+      </header>
+
+      <main>
+        <section class="hero-layout" aria-label="사주 오행 분석 계산기">
+          <div class="hero-copy">
+            <div class="eyebrow">
+              <span class="eyebrow-badge">사주 · 오행 계산기</span>
+              <span class="eyebrow-text"
+                >정확한 생년월일시로 나의 기운을 읽어보세요</span
+              >
+            </div>
+            <h1 class="hero-title">
+              이름과 생년월일시로 보는<br />
+              <span>나만의 오행(五行) 균형 리포트</span>
+            </h1>
+            <p class="hero-subtitle">
+              목·화·토·금·수 다섯 가지 기운의 강약을 시각적으로 분석해 드립니다.
+              사주의 구조를 쉽게 이해하고, 나에게 맞는 방향성을 잡을 수 있도록
+              브라보라이프에서 정성스럽게 설계했습니다.
+            </p>
+            <div class="hero-meta">
+              <div class="hero-meta-item">
+                <span class="hero-meta-dot"></span>
+                <span>간단 입력만으로 오행 분포 파악</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="hero-meta-dot"></span>
+                <span>사주 초심자도 이해하기 쉬운 해석</span>
+              </div>
+              <div class="hero-meta-item">
+                <span class="hero-meta-dot"></span>
+                <span>모든 디바이스에서 깔끔한 화면</span>
+              </div>
+            </div>
+            <div class="hero-footer">
+              <div class="hero-footnote">
+                본 서비스는
+                <strong>정통 사주 이론을 바탕으로 한 참고용 해석</strong>입니다. 중요한
+                의사결정은 전문가 상담과 함께 보시길 권장드립니다.
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Calculator Panel -->
+          <section
+            class="panel"
+            aria-label="사주 오행 분석 입력 폼"
+            id="calculator-panel"
+          >
+            <div class="panel-inner">
+              <div class="form-header">
+                <div>
+                  <div class="form-title">사주 · 오행 계산기</div>
+                  <div class="form-subtitle">
+                    이름과 태어난 정보를 입력하시면 오행 분석 결과를 바로 확인하실 수
+                    있습니다.
+                  </div>
+                </div>
+                <div class="badge-outline">
+                  <span class="badge-dot"></span>
+                  실시간 분석
+                </div>
+              </div>
+
+              <form id="saju-form" novalidate>
+                <div class="form-grid">
+                  <div class="form-group">
+                    <div class="form-label-row">
+                      <label for="name">이름</label>
+                      <span class="label-hint">본명 입력을 권장드립니다.</span>
+                    </div>
+                    <input
+                      type="text"
+                      id="name"
+                      class="input"
+                      placeholder="예: 홍길동"
+                      autocomplete="name"
+                      required
+                    />
+                    <div class="error-text" id="name-error">
+                      이름을 입력해 주세요.
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <div class="form-label-row">
+                      <label for="gender">성별 (선택)</label>
+                      <span class="label-hint"
+                        >기본 해석에는 영향이 크지 않습니다.</span
+                      >
+                    </div>
+                    <select id="gender" class="select">
+                      <option value="">선택 안 함</option>
+                      <option value="F">여성</option>
+                      <option value="M">남성</option>
+                    </select>
+                  </div>
+
+                  <div class="form-group">
+                    <div class="form-label-row">
+                      <label for="birth-date">생년월일</label>
+                      <span class="label-hint">양력 기준</span>
+                    </div>
+                    <input
+                      type="date"
+                      id="birth-date"
+                      class="input"
+                      required
+                    />
+                    <div class="error-text" id="birth-error">
+                      정확한 생년월일을 선택해 주세요.
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <div class="form-label-row">
+                      <label for="birth-time">태어난 시간</label>
+                      <span class="label-hint"
+                        >대략적인 시각도 괜찮습니다.</span
+                      >
+                    </div>
+                    <div class="input-row">
+                      <select id="birth-time" class="select">
+                        <option value="">모름 / 선택 안 함</option>
+                        <option value="23">23:00 ~ 01:00 (자시)</option>
+                        <option value="1">01:00 ~ 03:00 (축시)</option>
+                        <option value="3">03:00 ~ 05:00 (인시)</option>
+                        <option value="5">05:00 ~ 07:00 (묘시)</option>
+                        <option value="7">07:00 ~ 09:00 (진시)</option>
+                        <option value="9">09:00 ~ 11:00 (사시)</option>
+                        <option value="11">11:00 ~ 13:00 (오시)</option>
+                        <option value="13">13:00 ~ 15:00 (미시)</option>
+                        <option value="15">15:00 ~ 17:00 (신시)</option>
+                        <option value="17">17:00 ~ 19:00 (유시)</option>
+                        <option value="19">19:00 ~ 21:00 (술시)</option>
+                        <option value="21">21:00 ~ 23:00 (해시)</option>
+                      </select>
+                    </div>
+                    <div class="helper-row">
+                      <span>태어난 시각이 애매하면 모름으로 두셔도 됩니다.</span>
+                      <div class="helper-actions">
+                        <button
+                          type="button"
+                          class="helper-chip"
+                          id="now-birth-btn"
+                        >
+                          오늘 날짜로 미리보기
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button type="submit" class="primary-button">
+                    <span class="icon">➝</span>
+                    <span>오행 분석하기</span>
+                  </button>
+                  <div class="secondary-text">
+                    <strong
+                      >입력하신 정보는 서버에 저장되지 않으며,</strong
+                    ><br class="hide-on-desktop" />
+                    현재 페이지에서 오행 계산에만 사용됩니다.
+                  </div>
+                </div>
+              </form>
+
+              <!-- Analysis Result -->
+              <section
+                class="result-panel"
+                id="result-panel"
+                aria-live="polite"
+              >
+                <div class="result-header">
+                  <div class="result-title">오행 분석 결과</div>
+                  <div class="result-tagline" id="result-tagline">
+                    먼저 위에서 정보를 입력해 분석을 시작해 주세요.
+                  </div>
+                </div>
+
+                <div class="result-meta" id="result-meta" hidden>
+                  <span class="pill-label" id="meta-name"></span>
+                  <span class="pill-label" id="meta-birth"></span>
+                  <span class="pill-label" id="meta-main-element"></span>
+                </div>
+
+                <div class="element-bars" id="element-bars" hidden>
+                  <div class="element-row">
+                    <div class="element-label">
+                      목(木)
+                      <span class="en">Wood</span>
+                    </div>
+                    <div class="element-track">
+                      <div
+                        class="element-fill element-wood"
+                        id="bar-wood"
+                      ></div>
+                    </div>
+                    <div class="element-score" id="score-wood">0%</div>
+                  </div>
+                  <div class="element-row">
+                    <div class="element-label">
+                      화(火)
+                      <span class="en">Fire</span>
+                    </div>
+                    <div class="element-track">
+                      <div
+                        class="element-fill element-fire"
+                        id="bar-fire"
+                      ></div>
+                    </div>
+                    <div class="element-score" id="score-fire">0%</div>
+                  </div>
+                  <div class="element-row">
+                    <div class="element-label">
+                      토(土)
+                      <span class="en">Earth</span>
+                    </div>
+                    <div class="element-track">
+                      <div
+                        class="element-fill element-earth"
+                        id="bar-earth"
+                      ></div>
+                    </div>
+                    <div class="element-score" id="score-earth">0%</div>
+                  </div>
+                  <div class="element-row">
+                    <div class="element-label">
+                      금(金)
+                      <span class="en">Metal</span>
+                    </div>
+                    <div class="element-track">
+                      <div
+                        class="element-fill element-metal"
+                        id="bar-metal"
+                      ></div>
+                    </div>
+                    <div class="element-score" id="score-metal">0%</div>
+                  </div>
+                  <div class="element-row">
+                    <div class="element-label">
+                      수(水)
+                      <span class="en">Water</span>
+                    </div>
+                    <div class="element-track">
+                      <div
+                        class="element-fill element-water"
+                        id="bar-water"
+                      ></div>
+                    </div>
+                    <div class="element-score" id="score-water">0%</div>
+                  </div>
+                </div>
+
+                <div class="summary-grid" id="summary-grid" hidden>
+                  <article class="summary-card" id="summary-main">
+                    <div class="summary-card-title">
+                      전체 오행 균형 한눈에 보기
+                    </div>
+                    <p class="summary-emphasis" id="summary-main-text">
+                      아직 분석이 진행되지 않았습니다. 정보를 입력해 주세요.
+                    </p>
+                  </article>
+                  <article class="summary-card" id="summary-tip">
+                    <div class="summary-card-title">일상에서의 활용 팁</div>
+                    <ul class="summary-list" id="summary-tip-list">
+                      <li>
+                        중요한 선택을 앞두고 내 기운의 흐름을 가볍게 점검해 보세요.
+                      </li>
+                      <li>
+                        과도하게 맹신하지 않고 참고 자료로 활용하시는 것이 좋습니다.
+                      </li>
+                    </ul>
+                  </article>
+                </div>
+
+                <!-- Manse (Palja) style extra information -->
+                <section class="manse-grid" id="manse-grid" hidden>
+                  <article class="summary-card">
+                    <div class="summary-card-title">사주 팔자(만세력) 개요</div>
+                    <ul class="manse-list">
+                      <li id="manse-year">출생 연도 간지: -</li>
+                      <li id="manse-zodiac">띠(生肖): -</li>
+                      <li id="manse-day-master">추정 일간(일주 기운): -</li>
+                      <li id="manse-time-branch">추정 시지(태어난 시간의 기운): -</li>
+                    </ul>
+                  </article>
+                  <article class="summary-card">
+                    <div class="summary-card-title">당신 사주의 흐름 한 줄 정리</div>
+                    <p class="summary-emphasis" id="manse-comment">
+                      태어난 연도와 날짜, 시간 정보를 바탕으로 간단히 만세력 구조를
+                      유추해 요약해 드립니다. 실제 전문가가 보는 정밀한 팔자와는 차이가
+                      있을 수 있습니다.
+                    </p>
+                  </article>
+                </section>
+              </section>
+            </div>
+          </section>
+        </section>
+
+        <!-- Long-form Saju Explanation Section (for AdSense) -->
+        <section class="section" aria-label="사주와 오행 설명">
+          <div class="section-header">
+            <div>
+              <h2 class="section-title">사주와 오행, 왜 중요한가요?</h2>
+              <p class="section-subtitle">
+                사주 명리학은 단순한 운세를 넘어서, 나라는 사람의 성향과 흐름을 이해하는
+                동양 철학의 집약체입니다.
+              </p>
+            </div>
+            <div class="section-pill">
+              간단한 계산기로 시작해<br />나를 이해하는 깊은 여정을 떠나보세요.
+            </div>
+          </div>
+
+          <div class="content-columns">
+            <div>
+              <h3>사주(四柱)의 기본 개념</h3>
+              <p>
+                사주는 태어난
+                <strong>연(年), 월(月), 일(日), 시(時)</strong> 네 기둥으로 이루어져
+                있습니다. 각 기둥은 하늘의 기운(천간)과 땅의 기운(지지)으로 구성되며, 이
+                안에 오행인 목(木)·화(火)·토(土)·금(金)·수(水)가 서로 다른 비율로
+                배치되어 있습니다.
+              </p>
+              <p>
+                이 네 기둥의 조합은 단순한 운세가 아니라, 나의
+                <strong>기본 성향·강점·약점·에너지의 흐름</strong>을 상징적으로
+                보여줍니다. 그래서 같은 나이, 같은 시대를 살아가더라도 개인마다 느끼는
+                삶의 결이 다르게 나타나는 이유를 사주를 통해 설명하기도 합니다.
+              </p>
+
+              <h3>오행(五行)이 말해주는 다섯 가지 기운</h3>
+              <p>
+                오행은 자연과 인간의 모든 현상을 다섯 가지 흐름으로 이해하려는 동양
+                철학의 핵심 개념입니다.
+              </p>
+              <ul>
+                <li><strong>목(木)</strong>: 성장, 시작, 계획, 확장, 창의성</li>
+                <li><strong>화(火)</strong>: 열정, 추진력, 표현력, 리더십</li>
+                <li><strong>토(土)</strong>: 안정, 현실감각, 책임, 중심 잡기</li>
+                <li><strong>금(金)</strong>: 결단력, 구조화, 정리정돈, 효율성</li>
+                <li><strong>수(水)</strong>: 감성, 직관, 지혜, 소통, 흐름</li>
+              </ul>
+              <p>
+                한 사람의 사주 안에는 이 다섯 기운이 모두 들어 있지만,
+                <strong>어느 기운이 상대적으로 강하고, 어느 기운이 약한지</strong>에 따라
+                삶을 바라보는 관점과 선택의 패턴이 달라질 수 있습니다. 그래서 오행의
+                균형을 보는 것은 나 자신을 객관적으로 이해하려는 시도라고 볼 수 있습니다.
+              </p>
+
+              <div class="callout">
+                <strong>브라보라이프의 오행 계산 도구</strong>는 복잡한 명리학 용어를
+                최소화하고, 초보자도 쉽게 이해할 수 있도록 오행의 배치를
+                <strong>시각화된 그래프와 짧은 문장</strong>으로 보여주는 데 초점을
+                맞추고 있습니다.
+              </div>
+            </div>
+
+            <div>
+              <h3>이 도구를 어떻게 활용하면 좋을까요?</h3>
+              <p>
+                이 페이지의 계산기는 정밀한 전문가 상담을 대체하기보다는,
+                <strong>내 사주의 큰 구조와 오행의 분위기를 가볍게 체크</strong>할 수
+                있도록 설계되어 있습니다. 아래와 같은 방식으로 활용해 보세요.
+              </p>
+              <ul>
+                <li>
+                  중요한 시작(이직, 창업, 시험 준비 등)을 앞두고
+                  <strong>지금 시기의 내 기운 경향</strong>을 확인해 본다.
+                </li>
+                <li>
+                  평소 궁금했던 내 성향(리더십, 감성, 현실감 등)이 어떤 오행과 연결되는지
+                  살펴본다.
+                </li>
+                <li>
+                  가족·연인·동료의 사주를 함께 보면서
+                  <strong>서로의 다름을 이해하는 대화의 도구</strong>로 활용한다.
+                </li>
+              </ul>
+
+              <h3>주의사항 및 서비스 안내</h3>
+              <p>
+                모든 사주 해석과 오행 분석은
+                <strong>통계와 상징에 기반한 참고 자료</strong>입니다. 인생의 중요한
+                결정을 내릴 때, 이 결과만을 맹신하시는 것은 권장드리지 않습니다. 다만,
+                스스로를 돌아보고 삶의 방향을 점검하는 하나의
+                <strong>철학적 도구</strong>로 활용하시면 큰 도움이 될 수 있습니다.
+              </p>
+              <p>
+                브라보라이프는 앞으로도
+                <strong>더 정교한 명리 알고리즘과 다양한 해석 콘텐츠</strong>를 추가해 나갈
+                예정입니다. 자주 방문하셔서 업데이트되는 기능과 글을 함께 즐겨 주세요.
+              </p>
+
+              <div class="callout">
+                이 페이지의 설명과 계산 결과는
+                <strong>광고 게재 및 정보 제공을 위한 일반적인 콘텐츠</strong>의 성격을
+                가지며, 개인의 상황에 따라 해석이 달라질 수 있습니다. 보다 깊이 있는
+                상담이 필요하신 경우, 신뢰할 수 있는 전문가와의 직접 상담을 권장드립니다.
+              </div>
+            </div>
+          </div>
+
+          <!-- 추가 설명 블록: 사주와 오행 / 일주의 중요성 (AdSense용 텍스트 확장) -->
+          <div class="content-columns" style="margin-top: 28px">
+            <div>
+              <h3>사주와 오행이란 무엇인가?</h3>
+              <p>
+                전통 명리학에서 말하는 사주팔자는, 한 사람이 태어난 시점을 기준으로
+                하늘의 기운과 땅의 기운이 교차하는 좌표를 읽어 내는 작업에 가깝습니다.
+                연·월·일·시 네 기둥에 배치된 천간과 지지는 단순한 숫자가 아니라, 자연과
+                우주의 움직임을 상징적으로 옮겨 놓은 언어입니다. 이 언어를 해석하는
+                핵심 도구가 바로 오행입니다. 목·화·토·금·수 다섯 가지 기운은 서로
+                생하고(도와주고) 극하며(제어하며) 끊임없이 균형을 맞추려 합니다. 현대인의
+                삶에서도 인간관계, 직업 선택, 건강 관리, 정서적 패턴 등 수많은 영역이 이
+                다섯 기운의 조합과 상징을 통해 재해석될 수 있기 때문에, 사주와 오행은
+                단순한 미신이 아니라 삶을 바라보는 또 하나의 철학적 프레임으로 활용되고
+                있습니다.
+              </p>
+            </div>
+            <div>
+              <h3>당신의 일주가 중요한 이유</h3>
+              <p>
+                네 기둥 가운데에서도 특히 <strong>일주(日柱)</strong>는 ‘나 자신’의
+                본질을 드러내는 핵심 기둥으로 여겨집니다. 일간(日干)은 내가 세상과 만나는
+                기본적인 태도와 에너지, 즉 성격의 바탕을 상징하고, 일지는 내가 편안함을
+                느끼는 내면의 자리와 관계, 결혼·가정과도 깊게 연결된다고 봅니다. 같은
+                해에 태어난 사람들끼리도 일주가 달라지면 삶의 결이 완전히 다르게
+                느껴질 수 있는 이유가 여기에 있습니다. 따라서 자신의 일주를 이해하는
+                것은 단순히 운세를 보는 차원을 넘어, 어떤 환경에서 힘을 얻고 어떤
+                상황에서 에너지가 빠지는지를 알게 해주는 셀프 리포트에 가깝습니다. 이
+                페이지의 계산 결과를 바탕으로, 자신의 일주가 가진 상징을 차분히 읽어
+                보시고 일상 속 선택과 관계 맺음에 가볍게 적용해 보시길 권합니다.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer>
+        <span>© 브라보라이프 bravolife.co.kr · All rights reserved.</span>
+        <span
+          >본 서비스는 운세·종교적 신념을 강요하지 않으며, 사용자의 자율적인 판단을
+          존중합니다.</span
+        >
+      </footer>
+    </div>
+
+    <script>
+      (function () {
+        const form = document.getElementById("saju-form");
+        const nameInput = document.getElementById("name");
+        const birthInput = document.getElementById("birth-date");
+        const genderSelect = document.getElementById("gender");
+        const timeSelect = document.getElementById("birth-time");
+        const nowBtn = document.getElementById("now-birth-btn");
+
+        const nameError = document.getElementById("name-error");
+        const birthError = document.getElementById("birth-error");
+
+        const resultTagline = document.getElementById("result-tagline");
+        const resultMeta = document.getElementById("result-meta");
+        const metaName = document.getElementById("meta-name");
+        const metaBirth = document.getElementById("meta-birth");
+        const metaMainElement = document.getElementById("meta-main-element");
+
+        const elementBars = document.getElementById("element-bars");
+        const barWood = document.getElementById("bar-wood");
+        const barFire = document.getElementById("bar-fire");
+        const barEarth = document.getElementById("bar-earth");
+        const barMetal = document.getElementById("bar-metal");
+        const barWater = document.getElementById("bar-water");
+        const scoreWood = document.getElementById("score-wood");
+        const scoreFire = document.getElementById("score-fire");
+        const scoreEarth = document.getElementById("score-earth");
+        const scoreMetal = document.getElementById("score-metal");
+        const scoreWater = document.getElementById("score-water");
+
+        const summaryGrid = document.getElementById("summary-grid");
+        const summaryMainText = document.getElementById("summary-main-text");
+        const summaryTipList = document.getElementById("summary-tip-list");
+
+        const manseGrid = document.getElementById("manse-grid");
+        const manseYear = document.getElementById("manse-year");
+        const manseZodiac = document.getElementById("manse-zodiac");
+        const manseDayMaster = document.getElementById("manse-day-master");
+        const manseTimeBranch = document.getElementById("manse-time-branch");
+        const manseComment = document.getElementById("manse-comment");
+
+        const heavenlyStems = [
+          "갑",
+          "을",
+          "병",
+          "정",
+          "무",
+          "기",
+          "경",
+          "신",
+          "임",
+          "계",
+        ];
+        const earthlyBranches = [
+          "자",
+          "축",
+          "인",
+          "묘",
+          "진",
+          "사",
+          "오",
+          "미",
+          "신",
+          "유",
+          "술",
+          "해",
+        ];
+        const branchAnimals = [
+          "쥐",
+          "소",
+          "호랑이",
+          "토끼",
+          "용",
+          "뱀",
+          "말",
+          "양",
+          "원숭이",
+          "닭",
+          "개",
+          "돼지",
+        ];
+
+        function formatDate(dateStr) {
+          if (!dateStr) return "";
+          const d = new Date(dateStr + "T00:00:00");
+          if (Number.isNaN(d.getTime())) return dateStr;
+          const y = d.getFullYear();
+          const m = d.getMonth() + 1;
+          const day = d.getDate();
+          const weekdayNames = ["일", "월", "화", "수", "목", "금", "토"];
+          const w = weekdayNames[d.getDay()];
+          return y + "년 " + m + "월 " + day + "일 (" + w + ")";
+        }
+
+        function computeGanjiInfo(dateStr, timeHourValue) {
+          if (!dateStr) {
+            return {
+              yearGanji: "-",
+              zodiac: "-",
+              dayMaster: "-",
+              timeBranch: "-",
+              comment:
+                "정확한 만세력은 전문 프로그램과 역법에 따라 달라질 수 있으며, 이 결과는 간단한 참고용 요약입니다.",
+            };
+          }
+
+          const d = new Date(dateStr + "T00:00:00");
+          if (Number.isNaN(d.getTime())) {
+            return {
+              yearGanji: "-",
+              zodiac: "-",
+              dayMaster: "-",
+              timeBranch: "-",
+              comment:
+                "생년월일 정보를 정확히 인식하지 못해, 간단한 만세력 요약만 제공됩니다.",
+            };
+          }
+
+          const year = d.getFullYear();
+          const day = d.getDate();
+
+          const stemIndex = (year - 4) % 10;
+          const branchIndex = (year - 4) % 12;
+
+          const yearStem = heavenlyStems[(stemIndex + 10) % 10];
+          const yearBranch = earthlyBranches[(branchIndex + 12) % 12];
+          const zodiac = branchAnimals[(branchIndex + 12) % 12];
+
+          const dayStemIndex = (year + d.getMonth() + 1 + day) % 10;
+          const dayStem = heavenlyStems[(dayStemIndex + 10) % 10];
+
+          let dayMasterDesc = "";
+          switch (dayStem) {
+            case "갑":
+              dayMasterDesc =
+                "갑일간은 큰 나무처럼 곧고 정직한 기운으로, 뚝심 있게 밀고 나가는 스타일로 해석됩니다.";
+              break;
+            case "을":
+              dayMasterDesc =
+                "을일간은 유연한 풀과 같아, 상황에 맞게 부드럽게 대처하고 섬세한 감수성을 지닌 유형으로 봅니다.";
+              break;
+            case "병":
+              dayMasterDesc =
+                "병일간은 태양의 불과 같아 따뜻한 카리스마와 표현력이 강하게 나타나는 경우가 많습니다.";
+              break;
+            case "정":
+              dayMasterDesc =
+                "정일간은 촛불 같은 불로, 안정된 지혜와 세밀한 관찰력을 바탕으로 주변을 비추는 형상으로 해석합니다.";
+              break;
+            case "무":
+              dayMasterDesc =
+                "무일간은 큰 산과 같은 토의 기운으로, 중심을 잡고 묵직하게 책임을 지는 성향을 상징합니다.";
+              break;
+            case "기":
+              dayMasterDesc =
+                "기일간은 논밭의 흙처럼 현실적이고 세심한 돌봄을 중시하며, 주변을 세밀하게 살피는 기질을 나타냅니다.";
+              break;
+            case "경":
+              dayMasterDesc =
+                "경일간은 단단한 쇠붙이처럼 결단력과 추진력이 강하고, 목표 지향적인 경향을 보입니다.";
+              break;
+            case "신":
+              dayMasterDesc =
+                "신일간은 세공된 보석 같은 금의 기운으로, 센스와 판단력이 뛰어나고 변화에 민감하게 반응하는 유형입니다.";
+              break;
+            case "임":
+              dayMasterDesc =
+                "임일간은 넓은 바다의 물과 같아 포용력과 상상력이 풍부하며, 큰 판에서 흐름을 읽는 능력이 돋보입니다.";
+              break;
+            case "계":
+              dayMasterDesc =
+                "계일간은 비와 안개 같은 섬세한 수의 기운으로, 깊은 내면 세계와 예민한 감수성을 가진 형상으로 해석됩니다.";
+              break;
+            default:
+              dayMasterDesc =
+                "일간은 나 자신을 상징하는 핵심 기둥으로, 나의 기본 성향과 삶을 바라보는 태도를 드러냅니다.";
+          }
+
+          let timeBranchText = "-";
+          if (timeHourValue !== "") {
+            const hour = Number(timeHourValue);
+            if (!Number.isNaN(hour)) {
+              let branchIdx;
+              if (hour >= 23 || hour < 1) branchIdx = 0; // 자
+              else if (hour < 3) branchIdx = 1;
+              else if (hour < 5) branchIdx = 2;
+              else if (hour < 7) branchIdx = 3;
+              else if (hour < 9) branchIdx = 4;
+              else if (hour < 11) branchIdx = 5;
+              else if (hour < 13) branchIdx = 6;
+              else if (hour < 15) branchIdx = 7;
+              else if (hour < 17) branchIdx = 8;
+              else if (hour < 19) branchIdx = 9;
+              else if (hour < 21) branchIdx = 10;
+              else branchIdx = 11;
+
+              const branch = earthlyBranches[branchIdx];
+              const branchNameMap = {
+                자: "자시(23~01시, 수의 기운)",
+                축: "축시(01~03시, 토의 기운)",
+                인: "인시(03~05시, 목의 기운)",
+                묘: "묘시(05~07시, 목의 기운)",
+                진: "진시(07~09시, 토의 기운)",
+                사: "사시(09~11시, 화의 기운)",
+                오: "오시(11~13시, 화의 기운)",
+                미: "미시(13~15시, 토의 기운)",
+                신: "신시(15~17시, 금의 기운)",
+                유: "유시(17~19시, 금의 기운)",
+                술: "술시(19~21시, 토의 기운)",
+                해: "해시(21~23시, 수의 기운)",
+              };
+              timeBranchText =
+                branch + " (" + (branchNameMap[branch] || "해당 시각의 지지") + ")";
+            }
+          }
+
+          const comment =
+            yearStem +
+            yearBranch +
+            "년, " +
+            dayStem +
+            "일을 기준으로 볼 때, 전통적인 만세력 상으로는 위와 같은 간단한 구조를 이룰 가능성이 있습니다. 실제 사주팔자는 월주와 시주의 조합, 대운과 세운을 함께 봐야 하므로, 이 결과는 전체 흐름 가운데 ‘큰 틀’을 가볍게 살펴보는 용도로만 참고해 주세요.";
+
+          return {
+            yearGanji: yearStem + yearBranch + "년",
+            zodiac: zodiac + "띠 (" + yearStem + yearBranch + ")",
+            dayMaster: dayStem + "일간",
+            timeBranch: timeBranchText,
+            comment: comment,
+          };
+        }
+
+        function computeFiveElements(dateStr, timeHourValue, gender) {
+          const baseWeights = {
+            wood: 20,
+            fire: 20,
+            earth: 20,
+            metal: 20,
+            water: 20,
+          };
+
+          if (!dateStr) {
+            return {
+              weights: baseWeights,
+              main: "balance",
+              mainType: "balanced",
+            };
+          }
+
+          const date = new Date(dateStr + "T00:00:00");
+          const day = date.getDate();
+          const month = date.getMonth() + 1;
+          const weekday = date.getDay();
+
+          const dayDigit = day % 10;
+
+          const add = (target, value) => {
+            baseWeights[target] += value;
+          };
+
+          switch (dayDigit) {
+            case 0:
+            case 5:
+              add("water", 12);
+              add("wood", 4);
+              break;
+            case 1:
+            case 6:
+              add("wood", 12);
+              add("fire", 4);
+              break;
+            case 2:
+            case 7:
+              add("fire", 12);
+              add("earth", 4);
+              break;
+            case 3:
+            case 8:
+              add("earth", 12);
+              add("metal", 4);
+              break;
+            case 4:
+            case 9:
+              add("metal", 12);
+              add("water", 4);
+              break;
+          }
+
+          switch (weekday) {
+            case 0:
+              add("water", 6);
+              break;
+            case 1:
+              add("wood", 6);
+              break;
+            case 2:
+              add("fire", 6);
+              break;
+            case 3:
+              add("water", 4);
+              add("wood", 4);
+              break;
+            case 4:
+              add("metal", 6);
+              break;
+            case 5:
+              add("earth", 6);
+              break;
+            case 6:
+              add("fire", 4);
+              add("earth", 4);
+              break;
+          }
+
+          if (timeHourValue !== "") {
+            const hour = Number(timeHourValue);
+            if (!Number.isNaN(hour)) {
+              if (hour >= 23 || hour < 3) {
+                add("water", 10);
+              } else if (hour >= 3 && hour < 7) {
+                add("wood", 10);
+              } else if (hour >= 7 && hour < 11) {
+                add("fire", 10);
+              } else if (hour >= 11 && hour < 15) {
+                add("earth", 10);
+              } else if (hour >= 15 && hour < 19) {
+                add("metal", 10);
+              } else {
+                add("water", 6);
+                add("metal", 4);
+              }
+            }
+          }
+
+          if (gender === "F") {
+            add("water", 4);
+            add("wood", 3);
+          } else if (gender === "M") {
+            add("fire", 4);
+            add("metal", 3);
+          }
+
+          const total =
+            baseWeights.wood +
+            baseWeights.fire +
+            baseWeights.earth +
+            baseWeights.metal +
+            baseWeights.water;
+
+          const toPercent = (value) => Math.round((value / total) * 100);
+
+          const percent = {
+            wood: toPercent(baseWeights.wood),
+            fire: toPercent(baseWeights.fire),
+            earth: toPercent(baseWeights.earth),
+            metal: toPercent(baseWeights.metal),
+            water: toPercent(baseWeights.water),
+          };
+
+          const entries = Object.entries(percent);
+          entries.sort((a, b) => b[1] - a[1]);
+          const mainKey = entries[0][0];
+          const maxVal = entries[0][1];
+          const secondVal = entries[1][1];
+
+          let mainType = "dominant";
+          if (maxVal - secondVal <= 4) {
+            mainType = "balanced";
+          } else if (maxVal >= 35) {
+            mainType = "very-dominant";
+          }
+
+          return {
+            weights: percent,
+            main: mainKey,
+            mainType,
+          };
+        }
+
+        function describeMainElement(main, mainType) {
+          const labelMap = {
+            wood: "목(木)",
+            fire: "화(火)",
+            earth: "토(土)",
+            metal: "금(金)",
+            water: "수(水)",
+            balance: "균형",
+          };
+          const label = labelMap[main] || "균형";
+
+          let tone = "";
+          switch (main) {
+            case "wood":
+              tone =
+                "성장과 확장의 기운이 강하게 작용하는 사주입니다. 새로운 시도를 두려워하지 않고, 스스로 길을 만들어 나가는 성향이 돋보입니다.";
+              break;
+            case "fire":
+              tone =
+                "열정과 표현력, 추진력이 돋보이는 사주입니다. 사람들 앞에 서는 역할이나 리더십을 발휘할 때 자신의 에너지가 자연스럽게 드러납니다.";
+              break;
+            case "earth":
+              tone =
+                "안정과 신뢰, 현실감각이 중요한 키워드인 사주입니다. 주변 사람들에게 든든한 기둥 같은 인상으로 다가가기 쉽습니다.";
+              break;
+            case "metal":
+              tone =
+                "원칙과 기준이 분명하고, 정리·분석 능력이 좋은 사주입니다. 효율적으로 구조를 세우고 정리하는 역할에서 강점을 보입니다.";
+              break;
+            case "water":
+              tone =
+                "감수성과 직관, 유연한 소통 능력이 부각되는 사주입니다. 흐름을 읽고 상황에 맞게 자연스럽게 스며드는 능력이 강합니다.";
+              break;
+            default:
+              tone =
+                "다섯 기운이 비교적 고르게 배치된 편으로, 상황에 따라 여러 역할을 유연하게 소화할 수 있는 구조입니다.";
+          }
+
+          let nuance = "";
+          if (mainType === "very-dominant") {
+            nuance =
+              " 한쪽 오행의 기운이 특히 강하게 나타나기 때문에, 장점이 분명한 만큼 균형을 의식적으로 맞추려는 노력이 중요합니다.";
+          } else if (mainType === "balanced") {
+            nuance =
+              " 여러 오행이 비슷한 비율로 섞여 있어, 다양한 상황에 적응하는 데 유리하지만 때로는 선택과 집중이 필요할 수 있습니다.";
+          } else {
+            nuance =
+              " 전체적인 흐름 안에서 이 기운을 어떻게 잘 활용할지에 따라 삶의 체감이 크게 달라질 수 있습니다.";
+          }
+
+          return label + "의 기운이 두드러져 있습니다. " + tone + nuance;
+        }
+
+        function buildTips(main, weakestKey) {
+          const tips = [];
+          switch (main) {
+            case "wood":
+              tips.push(
+                "새로운 프로젝트나 공부를 시작할 때 '나만의 속도'를 지키면 목(木)의 성장 에너지가 더 안정적으로 발휘됩니다."
+              );
+              tips.push(
+                "충동적으로 확장하기보다는, 토(土)의 현실 감각을 빌려 구체적인 계획을 세워 보세요."
+              );
+              break;
+            case "fire":
+              tips.push(
+                "사람들 앞에서 말하거나 표현하는 자리에서 큰 힘을 받지만, 휴식 시간을 의식적으로 확보하는 것이 중요합니다."
+              );
+              tips.push(
+                "화(火)의 열기가 과해질 때는 수(水)의 기운인 '여유, 호흡, 물가 산책' 같은 활동으로 균형을 맞춰 보세요."
+              );
+              break;
+            case "earth":
+              tips.push(
+                "책임감이 강한 만큼, 모든 것을 혼자 짊어지지 않도록 적절한 분배와 위임을 연습해 보시면 좋습니다."
+              );
+              tips.push(
+                "지나치게 안정만 추구하기보다는, 목(木)의 기운처럼 가끔은 새로운 시도를 허용해 보세요."
+              );
+              break;
+            case "metal":
+              tips.push(
+                "기준과 원칙이 분명한 강점을 살리되, 타인의 속도와 스타일을 인정해 주는 연습이 인간관계에 큰 도움이 됩니다."
+              );
+              tips.push(
+                "완벽함을 향한 집착이 올라올 때는, 수(水)의 기운처럼 '흐름에 맡기기'를 작은 부분부터 실험해 보세요."
+              );
+              break;
+            case "water":
+              tips.push(
+                "감정과 직관을 잘 읽는 만큼, 그 감정을 안전하게 표현할 수 있는 글쓰기나 예술 활동이 큰 힘이 될 수 있습니다."
+              );
+              tips.push(
+                "수(水)의 유연함이 지나치게 흐릿해지지 않도록, 금(金)의 에너지를 빌려 작은 규칙과 루틴을 만들어 보세요."
+              );
+              break;
+            default:
+              tips.push(
+                "지금 느끼는 삶의 고민을 하나 정해 두고, 오늘의 오행 그래프를 그 고민과 연결해 바라보면 새로운 통찰이 떠오를 수 있습니다."
+              );
+          }
+
+          if (weakestKey) {
+            const weakMap = {
+              wood: "목(木)",
+              fire: "화(火)",
+              earth: "토(土)",
+              metal: "금(金)",
+              water: "수(水)",
+            };
+            tips.push(
+              "상대적으로 약하게 나온 " +
+                (weakMap[weakestKey] || "특정 오행") +
+                "의 기운을 억지로 채우려고 하기보다는, 일상에서 자연스럽게 떠오르는 선택들을 통해 서서히 보완해 나가는 편이 좋습니다."
+            );
+          }
+
+          return tips;
+        }
+
+        function resetErrors() {
+          nameError.classList.remove("error-shown");
+          birthError.classList.remove("error-shown");
+        }
+
+        function animateBars(weights) {
+          elementBars.hidden = false;
+          requestAnimationFrame(function () {
+            barWood.style.width = weights.wood + "%";
+            barFire.style.width = weights.fire + "%";
+            barEarth.style.width = weights.earth + "%";
+            barMetal.style.width = weights.metal + "%";
+            barWater.style.width = weights.water + "%";
+
+            scoreWood.textContent = weights.wood + "%";
+            scoreFire.textContent = weights.fire + "%";
+            scoreEarth.textContent = weights.earth + "%";
+            scoreMetal.textContent = weights.metal + "%";
+            scoreWater.textContent = weights.water + "%";
+          });
+        }
+
+        function updateResult(name, dateStr, timeHourValue, gender) {
+          const result = computeFiveElements(dateStr, timeHourValue, gender);
+          const weights = result.weights;
+
+          const entries = Object.entries(weights);
+          entries.sort((a, b) => a[1] - b[1]);
+          const weakestKey = entries[0][0];
+
+          animateBars(weights);
+          summaryGrid.hidden = false;
+          resultMeta.hidden = false;
+
+          metaName.textContent = "이름: " + (name || "미입력");
+          metaBirth.textContent =
+            "생년월일: " + (formatDate(dateStr) || "미입력");
+
+          const elementLabelMap = {
+            wood: "주요 기운: 목(木)",
+            fire: "주요 기운: 화(火)",
+            earth: "주요 기운: 토(土)",
+            metal: "주요 기운: 금(金)",
+            water: "주요 기운: 수(水)",
+          };
+
+          metaMainElement.textContent =
+            elementLabelMap[result.main] || "오행 균형형 사주";
+
+          resultTagline.textContent = "현재 오행의 흐름과 균형을 정리해 드렸어요.";
+
+          summaryMainText.textContent = describeMainElement(
+            result.main,
+            result.mainType
+          );
+
+          while (summaryTipList.firstChild) {
+            summaryTipList.removeChild(summaryTipList.firstChild);
+          }
+          const tips = buildTips(result.main, weakestKey);
+          tips.forEach(function (tip) {
+            const li = document.createElement("li");
+            li.textContent = tip;
+            summaryTipList.appendChild(li);
+          });
+
+          const ganjiInfo = computeGanjiInfo(dateStr, timeHourValue);
+          manseGrid.hidden = false;
+          manseYear.textContent = "출생 연도 간지: " + ganjiInfo.yearGanji;
+          manseZodiac.textContent = "띠(生肖): " + ganjiInfo.zodiac;
+          manseDayMaster.textContent =
+            "추정 일간(일주 기운): " + ganjiInfo.dayMaster;
+          manseTimeBranch.textContent =
+            "추정 시지(태어난 시간의 기운): " + ganjiInfo.timeBranch;
+          manseComment.textContent = ganjiInfo.comment;
+        }
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+          resetErrors();
+
+          const name = nameInput.value.trim();
+          const birth = birthInput.value;
+          const gender = genderSelect.value;
+          const time = timeSelect.value;
+
+          let valid = true;
+
+          if (!name) {
+            nameError.classList.add("error-shown");
+            valid = false;
+          }
+          if (!birth) {
+            birthError.classList.add("error-shown");
+            valid = false;
+          }
+
+          if (!valid) {
+            resultTagline.textContent =
+              "입력 정보를 다시 확인해 주세요. 이름과 생년월일은 필수 항목입니다.";
+            return;
+          }
+
+          updateResult(name, birth, time, gender);
+        });
+
+        nowBtn.addEventListener("click", function () {
+          const now = new Date();
+          const yyyy = now.getFullYear();
+          const mm = String(now.getMonth() + 1).padStart(2, "0");
+          const dd = String(now.getDate()).padStart(2, "0");
+          const formatted = yyyy + "-" + mm + "-" + dd;
+          birthInput.value = formatted;
+
+          const hour = now.getHours();
+          let nearest = "";
+          const ranges = [23, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19, 21];
+          let bestDiff = Infinity;
+          ranges.forEach(function (h) {
+            let diff = Math.abs(hour - h);
+            if (h === 23 && hour < 3) {
+              diff = Math.min(diff, Math.abs(hour + 24 - 23));
+            }
+            if (diff < bestDiff) {
+              bestDiff = diff;
+              nearest = String(h);
+            }
+          });
+          timeSelect.value = nearest;
+
+          if (nameInput.value.trim()) {
+            updateResult(
+              nameInput.value.trim(),
+              birthInput.value,
+              timeSelect.value,
+              genderSelect.value
+            );
+          } else {
+            resultTagline.textContent =
+              "오늘 날짜 기준으로 사주의 흐름을 미리 설정했습니다. 이름을 입력하고 분석을 완료해 보세요.";
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
